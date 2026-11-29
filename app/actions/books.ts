@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -8,35 +8,65 @@ import {
   bookShelves,
   books,
   bookStatuses,
+  shelves,
   type BookStatus,
 } from "@/db/schema";
+import { createOwnedBook, deleteOwnedBook, updateOwnedBook } from "@/lib/books";
+import { parseBookForm } from "@/lib/book-validation";
 import { requireUserId } from "@/lib/session";
 
 export type BookFormState = { error: string };
 
-function parseStatus(value: FormDataEntryValue | null): BookStatus {
-  const status = String(value ?? "unread");
-  return (bookStatuses as readonly string[]).includes(status)
-    ? (status as BookStatus)
-    : "unread";
+function getStringField(formData: FormData, name: string) {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+function parseStatus(
+  value: FormDataEntryValue | null,
+  fallback: BookStatus = "unread",
+): BookStatus | undefined {
+  if (value === null) return fallback;
+  return bookStatuses.find((status) => status === value);
 }
 
 function parseRating(value: FormDataEntryValue | null) {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 1 || n > 5) return null;
-  return Math.round(n);
+  if (value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const raw = value.trim();
+  if (!raw) return null;
+  const rating = Number(raw);
+  return Number.isInteger(rating) && rating >= 1 && rating <= 5
+    ? rating
+    : undefined;
+}
+
+function isValidBookId(id: number) {
+  return Number.isSafeInteger(id) && id > 0;
 }
 
 function parseShelfIds(formData: FormData) {
-  return formData
-    .getAll("shelfIds")
-    .map((id) => Number(id))
-    .filter((id) => Number.isInteger(id) && id > 0);
+  return [
+    ...new Set(
+      formData
+        .getAll("shelfIds")
+        .map((id) => Number(id))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
 }
 
-function syncShelves(bookId: number, shelfIds: number[]) {
+function syncShelves(bookId: number, userId: number, shelfIds: number[]) {
   db.delete(bookShelves).where(eq(bookShelves.bookId, bookId)).run();
-  for (const shelfId of shelfIds) {
+  const ownedShelves =
+    shelfIds.length > 0
+      ? db
+          .select({ id: shelves.id })
+          .from(shelves)
+          .where(and(eq(shelves.userId, userId), inArray(shelves.id, shelfIds)))
+          .all()
+      : [];
+  for (const { id: shelfId } of ownedShelves) {
     db.insert(bookShelves).values({ bookId, shelfId }).run();
   }
 }
@@ -46,33 +76,24 @@ export async function createBook(
   formData: FormData,
 ): Promise<BookFormState> {
   const userId = await requireUserId();
-  const title = String(formData.get("title") ?? "").trim();
-  const author = String(formData.get("author") ?? "").trim();
-  const coverUrl = String(formData.get("coverUrl") ?? "").trim() || null;
-  const notes = String(formData.get("notes") ?? "").trim() || null;
-  const status = parseStatus(formData.get("status"));
+  const validated = parseBookForm(formData);
+  if (!validated.success) return { error: validated.error };
+  const coverUrl = getStringField(formData, "coverUrl").trim() || null;
+  const status = parseStatus(formData.get("status"), "read");
   const rating = parseRating(formData.get("rating"));
-
-  if (!title || !author) {
-    return { error: "Title and author are required." };
+  if (!status || rating === undefined) {
+    return { error: "Select a valid status and rating." };
   }
 
-  const created = db
-    .insert(books)
-    .values({
-      userId,
-      title,
-      author,
-      coverUrl,
-      notes,
-      status,
-      rating,
-      isCatalog: false,
-    })
-    .returning({ id: books.id })
-    .get();
+  const created = createOwnedBook(db, userId, {
+    ...validated.data,
+    coverUrl,
+    status,
+    rating,
+  });
 
-  syncShelves(created.id, parseShelfIds(formData));
+  if (!created) throw new Error("Book creation did not return the created record.");
+  syncShelves(created.id, userId, parseShelfIds(formData));
   updateTag("library");
   revalidatePath("/library");
   revalidatePath("/shelves");
@@ -85,29 +106,28 @@ export async function updateBook(
   formData: FormData,
 ): Promise<BookFormState> {
   const userId = await requireUserId();
-  const title = String(formData.get("title") ?? "").trim();
-  const author = String(formData.get("author") ?? "").trim();
-  const coverUrl = String(formData.get("coverUrl") ?? "").trim() || null;
-  const notes = String(formData.get("notes") ?? "").trim() || null;
+  if (!isValidBookId(id)) return { error: "Book not found." };
+  const validated = parseBookForm(formData);
+  if (!validated.success) return { error: validated.error };
+  const coverUrl = getStringField(formData, "coverUrl").trim() || null;
   const status = parseStatus(formData.get("status"));
   const rating = parseRating(formData.get("rating"));
-
-  if (!title || !author) {
-    return { error: "Title and author are required." };
+  if (!status || rating === undefined) {
+    return { error: "Select a valid status and rating." };
   }
 
-  const updated = db
-    .update(books)
-    .set({ title, author, coverUrl, notes, status, rating })
-    .where(and(eq(books.id, id), eq(books.userId, userId)))
-    .returning({ id: books.id })
-    .get();
+  const updated = updateOwnedBook(db, userId, id, {
+    ...validated.data,
+    coverUrl,
+    status,
+    rating,
+  });
 
   if (!updated) {
     return { error: "Book not found." };
   }
 
-  syncShelves(id, parseShelfIds(formData));
+  syncShelves(id, userId, parseShelfIds(formData));
   updateTag("library");
   revalidatePath("/library");
   revalidatePath(`/books/${id}`);
@@ -117,9 +137,10 @@ export async function updateBook(
 
 export async function deleteBook(id: number) {
   const userId = await requireUserId();
-  db.delete(books)
-    .where(and(eq(books.id, id), eq(books.userId, userId)))
-    .run();
+  if (!isValidBookId(id)) {
+    redirect("/library");
+  }
+  deleteOwnedBook(db, userId, id);
   updateTag("library");
   revalidatePath("/library");
   revalidatePath("/shelves");
@@ -128,8 +149,14 @@ export async function deleteBook(id: number) {
 
 export async function updateBookStatus(id: number, status: BookStatus) {
   const userId = await requireUserId();
+  if (!isValidBookId(id)) return { error: "Book not found." };
+  const validStatus =
+    typeof status === "string"
+      ? bookStatuses.find((candidate) => candidate === status)
+      : undefined;
+  if (!validStatus) return { error: "Select a valid reading status." };
   db.update(books)
-    .set({ status })
+    .set({ status: validStatus })
     .where(and(eq(books.id, id), eq(books.userId, userId)))
     .run();
   updateTag("library");
@@ -139,6 +166,9 @@ export async function updateBookStatus(id: number, status: BookStatus) {
 
 export async function addCatalogBookToLibrary(catalogId: number) {
   const userId = await requireUserId();
+  if (!isValidBookId(catalogId)) {
+    return { error: "Catalog title not found." };
+  }
   const source = db
     .select()
     .from(books)

@@ -7,34 +7,74 @@ import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { db } from "@/db";
 import { shelves, users } from "@/db/schema";
+import {
+  createUserWithUsername,
+  normalizeUsername,
+} from "@/lib/username";
 
 export type AuthState = { error: string };
+
+function getStringField(formData: FormData, name: string) {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
 
 export async function registerUser(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
+  const name = getStringField(formData, "name").trim();
+  const username = normalizeUsername(getStringField(formData, "username"));
+  const email = getStringField(formData, "email").trim().toLowerCase();
+  const password = getStringField(formData, "password");
 
-  if (!name || !email || password.length < 6) {
-    return { error: "Name, email, and a password of at least 6 characters are required." };
+  if (!name || !username || !email || password.length < 6) {
+    return {
+      error:
+        "Name, username, email, and a password of at least 6 characters are required.",
+    };
   }
 
-  const existing = db.select().from(users).where(eq(users.email, email)).get();
-  if (existing) {
+  const existingUsername = db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.username, username))
+    .get();
+  if (existingUsername) {
+    return { error: "An account with that username already exists." };
+  }
+
+  const existingEmail = db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email))
+    .get();
+  if (existingEmail) {
     return { error: "An account with that email already exists." };
   }
 
   const passwordHash = await hash(password, 12);
-  const inserted = db
-    .insert(users)
-    .values({ name, email, passwordHash })
-    .returning({ id: users.id })
-    .get();
+  let inserted: { id: number } | undefined;
+  try {
+    inserted = createUserWithUsername(db, {
+      name,
+      username,
+      email,
+      passwordHash,
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "SQLITE_CONSTRAINT_UNIQUE"
+    ) {
+      return { error: "An account with that username or email already exists." };
+    }
+    throw error;
+  }
+  if (!inserted) {
+    throw new Error("User registration did not return the created account.");
+  }
 
   for (const shelfName of ["Fiction", "Nonfiction", "Kids"]) {
     db.insert(shelves)
@@ -44,7 +84,7 @@ export async function registerUser(
 
   try {
     await signIn("credentials", {
-      email,
+      username,
       password,
       redirectTo: "/library",
     });
@@ -62,24 +102,22 @@ export async function loginUser(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
+  const username = normalizeUsername(getStringField(formData, "username"));
+  const password = getStringField(formData, "password");
 
-  if (!email || !password) {
-    return { error: "Email and password are required." };
+  if (!username || !password) {
+    return { error: "Username and password are required." };
   }
 
   try {
     await signIn("credentials", {
-      email,
+      username,
       password,
       redirectTo: "/library",
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: "Invalid email or password." };
+      return { error: "Invalid username or password." };
     }
     throw error;
   }

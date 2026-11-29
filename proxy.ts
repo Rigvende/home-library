@@ -10,6 +10,8 @@ export const config = {
     "/library/:path*",
     "/shelves/:path*",
     "/books/:path*",
+    "/discover/:path*",
+    "/users/:path*",
     "/login",
     "/register",
     "/api/library/:path*",

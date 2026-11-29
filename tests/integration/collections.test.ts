@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { eq } from "drizzle-orm";
+import test from "node:test";
+import * as schema from "../../db/schema";
+import {
+  getCollectionByUsername,
+  getCollectionVisibility,
+  getVisibleBookById,
+  getVisibleCollections,
+  updateCollectionVisibility,
+} from "../../lib/collections";
+import { createLibrarySchema, withTestDatabase } from "../helpers/sqlite";
+
+function createUser(
+  testDb: ReturnType<typeof drizzle<typeof schema>>,
+  username: string,
+) {
+  return testDb
+    .insert(schema.users)
+    .values({
+      username,
+      email: `${username}@example.test`,
+      passwordHash: `${username}-hash`,
+      name: username,
+    })
+    .returning({ id: schema.users.id })
+    .get();
+}
+
+function createBook(
+  testDb: ReturnType<typeof drizzle<typeof schema>>,
+  userId: number,
+) {
+  return testDb
+    .insert(schema.books)
+    .values({ userId, title: "Shared title", author: "Shared author" })
+    .returning({ id: schema.books.id })
+    .get();
+}
+
+test("collections start hidden and discovery lists only visible other users", async () => {
+  await withTestDatabase((database) => {
+    createLibrarySchema(database);
+    const testDb = drizzle(database, { schema });
+    const requester = createUser(testDb, "reader");
+    const hidden = createUser(testDb, "hidden");
+    const visible = createUser(testDb, "visible");
+
+    assert.deepEqual(getVisibleCollections(testDb, requester.id), []);
+    assert.equal(
+      testDb
+        .select({ isHidden: schema.users.isHidden })
+        .from(schema.users)
+        .where(eq(schema.users.id, hidden.id))
+        .get()?.isHidden,
+      true,
+    );
+
+    assert.equal(getCollectionVisibility(testDb, visible.id), true);
+    assert.equal(updateCollectionVisibility(testDb, visible.id, false), true);
+
+    assert.deepEqual(getVisibleCollections(testDb, requester.id), [
+      { id: visible.id, username: "visible", name: "visible" },
+    ]);
+  });
+});
+
+test("hidden collections deny direct links to other users but remain available to owners", async () => {
+  await withTestDatabase((database) => {
+    createLibrarySchema(database);
+    const testDb = drizzle(database, { schema });
+    const owner = createUser(testDb, "owner");
+    const viewer = createUser(testDb, "viewer");
+    const book = createBook(testDb, owner.id);
+
+    assert.equal(getCollectionByUsername(testDb, viewer.id, "owner"), undefined);
+    assert.equal(
+      getVisibleBookById(testDb, viewer.id, book.id),
+      undefined,
+    );
+
+    const ownerCollection = getCollectionByUsername(
+      testDb,
+      owner.id,
+      " OWNER ",
+    );
+    assert.equal(ownerCollection?.books.length, 1);
+    assert.equal(ownerCollection?.books[0].id, book.id);
+
+    assert.equal(updateCollectionVisibility(testDb, owner.id, false), true);
+
+    const visibleCollection = getCollectionByUsername(
+      testDb,
+      viewer.id,
+      "owner",
+    );
+    assert.equal(visibleCollection?.books.length, 1);
+    assert.equal(
+      "passwordHash" in (visibleCollection?.owner ?? {}),
+      false,
+    );
+
+    const visibleBook = getVisibleBookById(testDb, viewer.id, book.id);
+    assert.equal(visibleBook?.book.id, book.id);
+    assert.deepEqual(visibleBook?.owner, {
+      id: owner.id,
+      username: "owner",
+      name: "owner",
+    });
+    assert.equal("passwordHash" in (visibleBook?.owner ?? {}), false);
+    assert.equal("userId" in (visibleBook?.book ?? {}), false);
+  });
+});

@@ -1,0 +1,133 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { auth } from "@/auth";
+import { deleteBook } from "@/app/actions/books";
+import { AppNav } from "@/components/app-nav";
+import { BookCover } from "@/components/book-cover";
+import { BookForm } from "@/components/book-form";
+import { db } from "@/db";
+import { getVisibleBookById } from "@/lib/collections";
+import { getBookShelfIds, getUserBook, getUserShelves } from "@/lib/library";
+import { requireUserId } from "@/lib/session";
+
+export const instant = false;
+
+type BookPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function BookPage({ params }: BookPageProps) {
+  const userId = await requireUserId();
+  const { id: rawId } = await params;
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) notFound();
+
+  const visibleBook = getVisibleBookById(db, userId, id);
+  if (!visibleBook) notFound();
+  const isOwner = visibleBook.owner.id === userId;
+  const [editableBook, shelves, selectedShelfIds, session] = isOwner
+    ? await Promise.all([
+        getUserBook(userId, id),
+        getUserShelves(userId),
+        getBookShelfIds(id),
+        auth(),
+      ])
+    : [undefined, [], [], await auth()];
+  if (isOwner && !editableBook) notFound();
+
+  return (
+    <>
+      <AppNav name={session?.user?.name ?? "Reader"} />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+        <Link
+          href={
+            isOwner
+              ? "/library"
+              : `/users/${encodeURIComponent(visibleBook.owner.username)}`
+          }
+          className="text-sm text-muted underline"
+        >
+          {isOwner ? "Back to my library" : "Back to collection"}
+        </Link>
+        <article className="mt-6 grid gap-8 md:grid-cols-[minmax(12rem,18rem)_1fr]">
+          <BookCover
+            id={visibleBook.book.id}
+            title={visibleBook.book.title}
+            coverUrl={visibleBook.book.coverUrl}
+            className="aspect-[2/3] w-full max-w-xs"
+          />
+          <div>
+            <p className="text-sm text-muted">{visibleBook.book.status}</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+              {visibleBook.book.title}
+            </h1>
+            <p className="mt-2 text-lg text-muted">{visibleBook.book.author}</p>
+            <dl className="mt-8 grid gap-5">
+              {visibleBook.book.annotation ? (
+                <div>
+                  <dt className="text-sm font-medium">Annotation</dt>
+                  <dd className="mt-1 whitespace-pre-wrap text-muted">
+                    {visibleBook.book.annotation}
+                  </dd>
+                </div>
+              ) : null}
+              {visibleBook.book.pageCount !== null ? (
+                <div>
+                  <dt className="text-sm font-medium">Pages</dt>
+                  <dd className="mt-1 text-muted">
+                    {visibleBook.book.pageCount}
+                  </dd>
+                </div>
+              ) : null}
+              {visibleBook.book.publishedYear !== null ? (
+                <div>
+                  <dt className="text-sm font-medium">Published</dt>
+                  <dd className="mt-1 text-muted">
+                    {visibleBook.book.publishedYear}
+                  </dd>
+                </div>
+              ) : null}
+              {visibleBook.book.comment ? (
+                <div>
+                  <dt className="text-sm font-medium">Comment</dt>
+                  <dd className="mt-1 whitespace-pre-wrap text-muted">
+                    {visibleBook.book.comment}
+                  </dd>
+                </div>
+              ) : null}
+              {visibleBook.book.rating !== null ? (
+                <div>
+                  <dt className="text-sm font-medium">Rating</dt>
+                  <dd className="mt-1 text-muted">
+                    {visibleBook.book.rating} / 5
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        </article>
+
+        {isOwner && editableBook ? (
+          <section className="mt-12 border-t border-border pt-8">
+            <h2 className="text-xl font-semibold">Edit book</h2>
+            <div className="mt-5">
+              <BookForm
+                book={editableBook}
+                shelves={shelves}
+                selectedShelfIds={selectedShelfIds}
+              />
+            </div>
+            <form action={deleteBook.bind(null, editableBook.id)} className="mt-5">
+              <button
+                type="submit"
+                className="rounded-full border border-border px-4 py-2 text-sm font-medium"
+              >
+                Remove book
+              </button>
+            </form>
+          </section>
+        ) : null}
+      </main>
+    </>
+  );
+}

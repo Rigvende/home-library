@@ -24,12 +24,16 @@ export function BookForm({
   return (
     <form action={formAction} className="grid max-w-xl gap-4">
       {state.error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          aria-live="polite"
+          className="rounded-md border border-border bg-accent-soft px-3 py-2 text-sm text-foreground"
+        >
           {state.error}
         </p>
       ) : null}
       <label className="grid gap-1 text-sm">
-        Title
+        Title <span className="text-muted">(required)</span>
         <input
           name="title"
           required
@@ -38,7 +42,7 @@ export function BookForm({
         />
       </label>
       <label className="grid gap-1 text-sm">
-        Author
+        Author <span className="text-muted">(required)</span>
         <input
           name="author"
           required
@@ -61,7 +65,7 @@ export function BookForm({
           Status
           <select
             name="status"
-            defaultValue={(book?.status ?? "unread") as BookStatus}
+            defaultValue={(book?.status ?? "read") as BookStatus}
             className="rounded-md border border-border bg-card px-3 py-2"
           >
             <option value="unread">Unread</option>
@@ -100,11 +104,45 @@ export function BookForm({
         )}
       </fieldset>
       <label className="grid gap-1 text-sm">
-        Notes
+        Annotation <span className="text-muted">(optional)</span>
         <textarea
-          name="notes"
+          name="annotation"
           rows={4}
-          defaultValue={book?.notes ?? ""}
+          defaultValue={book?.annotation ?? ""}
+          className="rounded-md border border-border bg-card px-3 py-2"
+        />
+      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-1 text-sm">
+          Page count <span className="text-muted">(optional)</span>
+          <input
+            name="pageCount"
+            type="number"
+            min={1}
+            step={1}
+            defaultValue={book?.pageCount ?? ""}
+            className="rounded-md border border-border bg-card px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          Published year <span className="text-muted">(optional)</span>
+          <input
+            name="publishedYear"
+            type="number"
+            min={1}
+            max={new Date().getFullYear()}
+            step={1}
+            defaultValue={book?.publishedYear ?? ""}
+            className="rounded-md border border-border bg-card px-3 py-2"
+          />
+        </label>
+      </div>
+      <label className="grid gap-1 text-sm">
+        Comment <span className="text-muted">(optional)</span>
+        <textarea
+          name="comment"
+          rows={4}
+          defaultValue={book?.comment ?? ""}
           className="rounded-md border border-border bg-card px-3 py-2"
         />
       </label>

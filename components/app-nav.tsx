@@ -4,11 +4,11 @@ import { SignOutButton } from "./sign-out-button";
 export function AppNav({ name }: { name: string }) {
   return (
     <header className="border-b border-border bg-card/80 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <Link href="/library" className="font-display text-xl tracking-tight">
           Home Library
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <Link href="/library" className="hover:text-accent">
             Library
           </Link>

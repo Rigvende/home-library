@@ -1,0 +1,14 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  This repository intentionally keeps Spec Kit and OpenSpec artifacts side by side for methodology comparison.
+  Use baseline.md as the shared, methodology-neutral comparison input and preserve its scope, constraints, and success criteria.
+  Keep Spec Kit artifacts under specs/ and OpenSpec current-state capabilities under openspec/specs/.
+  OpenSpec proposals and in-progress deltas belong under openspec/changes/.
+  These baseline documents do not authorize application changes; implement only behavior explicitly requested in a scoped change.
+
+operations:
+  archive:
+    guidance:
+      - Update only the OpenSpec capabilities covered by the completed change; do not alter baseline.md or Spec Kit artifacts unless the change explicitly includes them.

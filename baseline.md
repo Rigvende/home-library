@@ -159,10 +159,29 @@ verifiable acceptance criteria and tasks, and make dependencies and validation c
 Do not treat this document or the verification plan as authorization to change
 application behavior. Record mismatches for a separately scoped implementation effort.
 
-## Detailed Source of Truth
+## Hybrid Methodology Layout
 
-The feature specification and supporting design/verification documents provide the
-detailed baseline and take precedence if a summary here needs correction:
+This repository intentionally keeps methodology-specific artifacts in their native
+locations. Do not move or merge these directories:
+
+- Spec Kit artifacts remain under
+  [specs/](./specs/003-reading-library-baseline/).
+- OpenSpec uses its standard root-level
+  [openspec/](./openspec/) directory: current capability specs live in
+  [openspec/specs/](./openspec/specs/), and proposed or in-progress changes live in
+  [openspec/changes/](./openspec/changes/).
+- [openspec/config.yaml](./openspec/config.yaml) explains the shared-baseline
+  relationship to OpenSpec workflows.
+
+Use this baseline as the common comparison input. The Spec Kit and OpenSpec
+artifacts are methodology-specific representations; if they disagree with this
+baseline during comparison, record the drift rather than silently changing the
+shared scope.
+
+## Detailed Artifacts
+
+The following artifacts provide methodology-specific detail and supporting
+verification. The participant protocol is described in the quickstart.
 
 - [Feature specification](./specs/003-reading-library-baseline/spec.md)
 - [Implementation plan](./specs/003-reading-library-baseline/plan.md)
@@ -170,3 +189,5 @@ detailed baseline and take precedence if a summary here needs correction:
 - [UI contract](./specs/003-reading-library-baseline/contracts/ui.md)
 - [Quickstart and participant protocol](./specs/003-reading-library-baseline/quickstart.md)
 - [Verification tasks](./specs/003-reading-library-baseline/tasks.md)
+- [OpenSpec current-state capabilities](./openspec/specs/)
+- [OpenSpec change proposals](./openspec/changes/)

@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { AppNav } from "@/components/app-nav";
 import { BookCover } from "@/components/book-cover";
+import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getCollectionByUsername } from "@/lib/collections";
-import { requireUserId } from "@/lib/session";
 
 export const instant = false;
 
@@ -16,20 +16,20 @@ type UserCollectionPageProps = {
 export default async function UserCollectionPage({
   params,
 }: UserCollectionPageProps) {
-  const requesterId = await requireUserId();
   const { username } = await params;
-  const [collection, session] = await Promise.all([
-    Promise.resolve(
-      getCollectionByUsername(db, requesterId, username),
-    ),
-    auth(),
-  ]);
+  const session = await auth();
+  const requesterId = session?.user?.id ? Number(session.user.id) : undefined;
+  const collection = getCollectionByUsername(db, requesterId, username);
   if (!collection) notFound();
 
-  const isOwner = collection.owner.id === requesterId;
+  const isOwner = requesterId !== undefined && collection.owner.id === requesterId;
   return (
     <>
-      <AppNav name={session?.user?.name ?? "Reader"} />
+      {session ? (
+        <AppNav name={session.user?.name ?? "Reader"} />
+      ) : (
+        <MarketingNav />
+      )}
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <Link
           href={isOwner ? "/library" : "/discover"}

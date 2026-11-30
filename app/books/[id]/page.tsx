@@ -5,10 +5,10 @@ import { deleteBook } from "@/app/actions/books";
 import { AppNav } from "@/components/app-nav";
 import { BookCover } from "@/components/book-cover";
 import { BookForm } from "@/components/book-form";
+import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getVisibleBookById } from "@/lib/collections";
 import { getBookShelfIds, getUserBook, getUserShelves } from "@/lib/library";
-import { requireUserId } from "@/lib/session";
 
 export const instant = false;
 
@@ -17,27 +17,31 @@ type BookPageProps = {
 };
 
 export default async function BookPage({ params }: BookPageProps) {
-  const userId = await requireUserId();
+  const session = await auth();
+  const userId = session?.user?.id ? Number(session.user.id) : undefined;
   const { id: rawId } = await params;
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id < 1) notFound();
 
   const visibleBook = getVisibleBookById(db, userId, id);
   if (!visibleBook) notFound();
-  const isOwner = visibleBook.owner.id === userId;
-  const [editableBook, shelves, selectedShelfIds, session] = isOwner
+  const isOwner = userId !== undefined && visibleBook.owner.id === userId;
+  const [editableBook, shelves, selectedShelfIds] = isOwner
     ? await Promise.all([
-        getUserBook(userId, id),
-        getUserShelves(userId),
+        getUserBook(visibleBook.owner.id, id),
+        getUserShelves(visibleBook.owner.id),
         getBookShelfIds(id),
-        auth(),
       ])
-    : [undefined, [], [], await auth()];
+    : [undefined, [], []];
   if (isOwner && !editableBook) notFound();
 
   return (
     <>
-      <AppNav name={session?.user?.name ?? "Reader"} />
+      {session ? (
+        <AppNav name={session.user?.name ?? "Reader"} />
+      ) : (
+        <MarketingNav />
+      )}
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <Link
           href={

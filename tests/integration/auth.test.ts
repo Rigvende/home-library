@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import test from "node:test";
+import { NextRequest } from "next/server";
+import { authConfig } from "../../auth.config";
 import * as schema from "../../db/schema";
 import { createLibrarySchema, withTestDatabase } from "../helpers/sqlite";
 import {
@@ -41,4 +43,23 @@ test("normalized usernames are unique and credential lookup uses username", asyn
       name: "Reader",
     });
   });
+});
+
+test("anonymous route policy allows public reads and protects account routes", async () => {
+  const authorize = authConfig.callbacks?.authorized;
+  assert.equal(typeof authorize, "function");
+  if (typeof authorize !== "function") return;
+
+  const check = (pathname: string) =>
+    authorize({
+      auth: null,
+      request: new NextRequest(new URL(pathname, "http://localhost")),
+    });
+
+  assert.equal(await check("/discover"), true);
+  assert.equal(await check("/users/reader"), true);
+  assert.equal(await check("/books/1"), true);
+  assert.equal(await check("/library"), false);
+  assert.equal(await check("/shelves"), false);
+  assert.equal(await check("/api/library/books"), false);
 });

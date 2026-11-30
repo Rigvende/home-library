@@ -33,8 +33,13 @@ function publicOwner(owner: {
 
 export function getVisibleCollections(
   database: LibraryDatabase,
-  requesterId: number,
+  requesterId?: number,
 ) {
+  const visibilityFilter =
+    requesterId === undefined
+      ? eq(users.isHidden, false)
+      : and(eq(users.isHidden, false), ne(users.id, requesterId));
+
   return database
     .select({
       id: users.id,
@@ -42,7 +47,7 @@ export function getVisibleCollections(
       name: users.name,
     })
     .from(users)
-    .where(and(eq(users.isHidden, false), ne(users.id, requesterId)))
+    .where(visibilityFilter)
     .orderBy(users.username)
     .all();
 }
@@ -75,7 +80,7 @@ export function updateCollectionVisibility(
 
 export function getCollectionByUsername(
   database: LibraryDatabase,
-  requesterId: number,
+  requesterId: number | undefined,
   username: string,
 ) {
   const owner = database
@@ -89,7 +94,7 @@ export function getCollectionByUsername(
     .where(eq(users.username, normalizeUsername(username)))
     .get();
 
-  if (!owner || (owner.id !== requesterId && owner.isHidden)) {
+  if (!owner || (requesterId !== owner.id && owner.isHidden)) {
     return undefined;
   }
 
@@ -108,7 +113,7 @@ export function getCollectionByUsername(
 
 export function getVisibleBookById(
   database: LibraryDatabase,
-  requesterId: number,
+  requesterId: number | undefined,
   bookId: number,
 ) {
   const book = database
@@ -131,7 +136,7 @@ export function getVisibleBookById(
     .where(eq(users.id, userId))
     .get();
 
-  if (!owner || (owner.id !== requesterId && owner.isHidden)) {
+  if (!owner || (requesterId !== owner.id && owner.isHidden)) {
     return undefined;
   }
 

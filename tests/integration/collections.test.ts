@@ -112,3 +112,59 @@ test("hidden collections deny direct links to other users but remain available t
     assert.equal("userId" in (visibleBook?.book ?? {}), false);
   });
 });
+
+test("anonymous visitors can discover and read visible collections only", async () => {
+  await withTestDatabase((database) => {
+    createLibrarySchema(database);
+    const testDb = drizzle(database, { schema });
+    const visibleOwner = createUser(testDb, "public-reader");
+    const hiddenOwner = createUser(testDb, "private-reader");
+    const visibleBook = createBook(testDb, visibleOwner.id);
+    const hiddenBook = createBook(testDb, hiddenOwner.id);
+
+    updateCollectionVisibility(testDb, visibleOwner.id, false);
+
+    assert.deepEqual(getVisibleCollections(testDb), [
+      {
+        id: visibleOwner.id,
+        username: "public-reader",
+        name: "public-reader",
+      },
+    ]);
+
+    const collection = getCollectionByUsername(
+      testDb,
+      undefined,
+      "public-reader",
+    );
+    assert.equal(collection?.books[0].id, visibleBook.id);
+    assert.deepEqual(Object.keys(collection?.owner ?? {}).sort(), [
+      "id",
+      "name",
+      "username",
+    ]);
+    assert.deepEqual(Object.keys(collection?.books[0] ?? {}).sort(), [
+      "annotation",
+      "author",
+      "comment",
+      "coverUrl",
+      "id",
+      "pageCount",
+      "publishedYear",
+      "rating",
+      "status",
+      "title",
+    ]);
+
+    assert.equal(
+      getCollectionByUsername(testDb, undefined, "private-reader"),
+      undefined,
+    );
+    assert.equal(getVisibleBookById(testDb, undefined, hiddenBook.id), undefined);
+
+    const publicBook = getVisibleBookById(testDb, undefined, visibleBook.id);
+    assert.equal(publicBook?.book.id, visibleBook.id);
+    assert.equal("userId" in (publicBook?.book ?? {}), false);
+    assert.equal("email" in (publicBook?.owner ?? {}), false);
+  });
+});

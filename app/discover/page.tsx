@@ -1,22 +1,24 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { AppNav } from "@/components/app-nav";
+import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getVisibleCollections } from "@/lib/collections";
-import { requireUserId } from "@/lib/session";
 
 export const instant = false;
 
 export default async function DiscoverPage() {
-  const requesterId = await requireUserId();
-  const [collections, session] = await Promise.all([
-    Promise.resolve(getVisibleCollections(db, requesterId)),
-    auth(),
-  ]);
+  const session = await auth();
+  const requesterId = session?.user?.id ? Number(session.user.id) : undefined;
+  const collections = getVisibleCollections(db, requesterId);
 
   return (
     <>
-      <AppNav name={session?.user?.name ?? "Reader"} />
+      {session ? (
+        <AppNav name={session.user?.name ?? "Reader"} />
+      ) : (
+        <MarketingNav />
+      )}
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <p className="text-sm text-muted">Community</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">

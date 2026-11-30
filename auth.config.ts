@@ -13,9 +13,6 @@ export const authConfig = {
       const isProtected =
         pathname.startsWith("/library") ||
         pathname.startsWith("/shelves") ||
-        pathname.startsWith("/books") ||
-        pathname.startsWith("/discover") ||
-        pathname.startsWith("/users") ||
         pathname.startsWith("/api/library");
 
       if (isProtected) {

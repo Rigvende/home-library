@@ -1,0 +1,11 @@
+{
+  "sqltools.useNodeRuntime": "C:\\Program Files\\nodejs\\node.exe",
+  "sqltools.connections": [
+    {
+      "previewLimit": 50,
+      "driver": "SQLite",
+      "name": "home-lib",
+      "database": "./data/library.db"
+    }
+  ]
+}

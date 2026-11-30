@@ -1,5 +1,13 @@
 import Link from "next/link";
 import { MarketingNav } from "@/components/marketing-nav";
+import { createPublicPageMetadata } from "@/lib/seo-metadata";
+
+export const metadata = createPublicPageMetadata({
+  title: "Keep your reading life close",
+  description:
+    "Save the books you have read and discover collections shared by other readers.",
+  path: "/",
+});
 
 export default function Home() {
   return (

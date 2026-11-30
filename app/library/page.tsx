@@ -8,9 +8,14 @@ import { db } from "@/db";
 import { isBookStatus } from "@/lib/book-status";
 import { getCollectionVisibility } from "@/lib/collections";
 import { getLibraryStats, getUserBooks } from "@/lib/library";
+import { createPrivatePageMetadata } from "@/lib/seo-metadata";
 import { requireUserId } from "@/lib/session";
 
 export const instant = false;
+export const metadata = createPrivatePageMetadata(
+  "My library",
+  "Manage the books and shelves in your private library.",
+);
 
 type LibraryPageProps = {
   searchParams: Promise<{ q?: string; status?: string }>;

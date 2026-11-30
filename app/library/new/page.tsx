@@ -2,9 +2,14 @@ import { auth } from "@/auth";
 import { AppNav } from "@/components/app-nav";
 import { BookForm } from "@/components/book-form";
 import { getUserShelves } from "@/lib/library";
+import { createPrivatePageMetadata } from "@/lib/seo-metadata";
 import { requireUserId } from "@/lib/session";
 
 export const instant = false;
+export const metadata = createPrivatePageMetadata(
+  "Add a book",
+  "Add a book to your private Home Library.",
+);
 
 export default async function NewBookPage() {
   const userId = await requireUserId();

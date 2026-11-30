@@ -9,12 +9,61 @@ import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getVisibleBookById } from "@/lib/collections";
 import { getBookShelfIds, getUserBook, getUserShelves } from "@/lib/library";
+import { getCachedPublicBook } from "@/lib/public-content-cache";
+import {
+  createPrivatePageMetadata,
+  createPublicPageMetadata,
+} from "@/lib/seo-metadata";
 
 export const instant = false;
 
 type BookPageProps = {
   params: Promise<{ id: string }>;
 };
+
+async function getBookForRequest(bookId: number) {
+  const session = await auth();
+  const requesterId = session?.user?.id ? Number(session.user.id) : undefined;
+  const book =
+    requesterId === undefined
+      ? await getCachedPublicBook(bookId)
+      : getVisibleBookById(db, requesterId, bookId);
+
+  return { book, requesterId };
+}
+
+export async function generateMetadata({ params }: BookPageProps) {
+  const { id: rawId } = await params;
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return createPrivatePageMetadata(
+      "Book not found",
+      "This book is not available.",
+    );
+  }
+
+  const { book, requesterId } = await getBookForRequest(id);
+  if (!book) {
+    return createPrivatePageMetadata(
+      "Book not found",
+      "This book is not available.",
+    );
+  }
+
+  if (requesterId === book.owner.id) {
+    return createPrivatePageMetadata(
+      "Your book",
+      "Manage a book in your private Home Library.",
+    );
+  }
+
+  return createPublicPageMetadata({
+    title: `${book.book.title} by ${book.book.author}`,
+    description: `Discover ${book.book.title} by ${book.book.author} in ${book.owner.name}'s public Home Library collection.`,
+    path: `/books/${book.book.id}`,
+    image: book.book.coverUrl,
+  });
+}
 
 export default async function BookPage({ params }: BookPageProps) {
   const session = await auth();
@@ -23,7 +72,10 @@ export default async function BookPage({ params }: BookPageProps) {
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id < 1) notFound();
 
-  const visibleBook = getVisibleBookById(db, userId, id);
+  const visibleBook =
+    userId === undefined
+      ? await getCachedPublicBook(id)
+      : getVisibleBookById(db, userId, id);
   if (!visibleBook) notFound();
   const isOwner = userId !== undefined && visibleBook.owner.id === userId;
   const [editableBook, shelves, selectedShelfIds] = isOwner

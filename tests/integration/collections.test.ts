@@ -6,6 +6,10 @@ import * as schema from "../../db/schema";
 import {
   getCollectionByUsername,
   getCollectionVisibility,
+  getPublicBookById,
+  getPublicCollectionByUsername,
+  getPublicCollections,
+  getPublicSitemapEntries,
   getVisibleBookById,
   getVisibleCollections,
   updateCollectionVisibility,
@@ -124,19 +128,19 @@ test("anonymous visitors can discover and read visible collections only", async 
 
     updateCollectionVisibility(testDb, visibleOwner.id, false);
 
-    assert.deepEqual(getVisibleCollections(testDb), [
+    assert.deepEqual(getPublicCollections(testDb), [
       {
         id: visibleOwner.id,
         username: "public-reader",
         name: "public-reader",
       },
     ]);
+    assert.deepEqual(getPublicSitemapEntries(testDb), [
+      { type: "collection", username: "public-reader" },
+      { type: "book", id: visibleBook.id },
+    ]);
 
-    const collection = getCollectionByUsername(
-      testDb,
-      undefined,
-      "public-reader",
-    );
+    const collection = getPublicCollectionByUsername(testDb, "public-reader");
     assert.equal(collection?.books[0].id, visibleBook.id);
     assert.deepEqual(Object.keys(collection?.owner ?? {}).sort(), [
       "id",
@@ -157,14 +161,51 @@ test("anonymous visitors can discover and read visible collections only", async 
     ]);
 
     assert.equal(
-      getCollectionByUsername(testDb, undefined, "private-reader"),
+      getPublicCollectionByUsername(testDb, "private-reader"),
       undefined,
     );
-    assert.equal(getVisibleBookById(testDb, undefined, hiddenBook.id), undefined);
+    assert.equal(getPublicBookById(testDb, hiddenBook.id), undefined);
 
-    const publicBook = getVisibleBookById(testDb, undefined, visibleBook.id);
+    const publicBook = getPublicBookById(testDb, visibleBook.id);
     assert.equal(publicBook?.book.id, visibleBook.id);
     assert.equal("userId" in (publicBook?.book ?? {}), false);
     assert.equal("email" in (publicBook?.owner ?? {}), false);
+  });
+});
+
+test("public collection, book, and sitemap data reflect edits, removals, and visibility changes", async () => {
+  await withTestDatabase((database) => {
+    createLibrarySchema(database);
+    const testDb = drizzle(database, { schema });
+    const owner = createUser(testDb, "public-reader");
+    const book = createBook(testDb, owner.id);
+    updateCollectionVisibility(testDb, owner.id, false);
+
+    assert.deepEqual(getPublicSitemapEntries(testDb), [
+      { type: "collection", username: "public-reader" },
+      { type: "book", id: book.id },
+    ]);
+
+    testDb
+      .update(schema.books)
+      .set({ title: "Updated title" })
+      .where(eq(schema.books.id, book.id))
+      .run();
+    assert.equal(getPublicBookById(testDb, book.id)?.book.title, "Updated title");
+    assert.equal(
+      getPublicCollectionByUsername(testDb, "public-reader")?.books[0].title,
+      "Updated title",
+    );
+
+    testDb.delete(schema.books).where(eq(schema.books.id, book.id)).run();
+    assert.equal(getPublicBookById(testDb, book.id), undefined);
+    assert.deepEqual(
+      getPublicSitemapEntries(testDb),
+      [{ type: "collection", username: "public-reader" }],
+    );
+
+    updateCollectionVisibility(testDb, owner.id, true);
+    assert.equal(getPublicCollectionByUsername(testDb, "public-reader"), undefined);
+    assert.deepEqual(getPublicSitemapEntries(testDb), []);
   });
 });

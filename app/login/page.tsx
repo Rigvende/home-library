@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { MarketingNav } from "@/components/marketing-nav";
+import { createPrivatePageMetadata } from "@/lib/seo-metadata";
+
+export const metadata = createPrivatePageMetadata(
+  "Log in",
+  "Log in to open your private Home Library.",
+);
 
 export default function LoginPage() {
   return (

@@ -111,6 +111,13 @@ export function getCollectionByUsername(
   };
 }
 
+export function getPublicCollectionByUsername(
+  database: LibraryDatabase,
+  username: string,
+) {
+  return getCollectionByUsername(database, undefined, username);
+}
+
 export function getVisibleBookById(
   database: LibraryDatabase,
   requesterId: number | undefined,
@@ -144,4 +151,29 @@ export function getVisibleBookById(
     owner: publicOwner(owner),
     book: publicBook,
   };
+}
+
+export function getPublicCollections(database: LibraryDatabase) {
+  return getVisibleCollections(database);
+}
+
+export function getPublicBookById(database: LibraryDatabase, bookId: number) {
+  return getVisibleBookById(database, undefined, bookId);
+}
+
+export function getPublicSitemapEntries(database: LibraryDatabase) {
+  const collections = getPublicCollections(database).map(({ username }) => ({
+    type: "collection" as const,
+    username,
+  }));
+  const publicBooks = database
+    .select({ id: books.id })
+    .from(books)
+    .innerJoin(users, eq(books.userId, users.id))
+    .where(and(eq(users.isHidden, false), eq(books.isCatalog, false)))
+    .orderBy(books.id)
+    .all()
+    .map(({ id }) => ({ type: "book" as const, id }));
+
+  return [...collections, ...publicBooks];
 }

@@ -6,6 +6,11 @@ import { BookCover } from "@/components/book-cover";
 import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getCollectionByUsername } from "@/lib/collections";
+import { getCachedPublicCollection } from "@/lib/public-content-cache";
+import {
+  createPrivatePageMetadata,
+  createPublicPageMetadata,
+} from "@/lib/seo-metadata";
 
 export const instant = false;
 
@@ -13,13 +18,50 @@ type UserCollectionPageProps = {
   params: Promise<{ username: string }>;
 };
 
+async function getCollectionForRequest(username: string) {
+  const session = await auth();
+  const requesterId = session?.user?.id ? Number(session.user.id) : undefined;
+  const collection =
+    requesterId === undefined
+      ? await getCachedPublicCollection(username)
+      : getCollectionByUsername(db, requesterId, username);
+
+  return { collection, requesterId, session };
+}
+
+export async function generateMetadata({
+  params,
+}: UserCollectionPageProps) {
+  const { username } = await params;
+  const { collection, requesterId } = await getCollectionForRequest(username);
+  if (!collection) {
+    return createPrivatePageMetadata(
+      "Collection not found",
+      "This collection is not available.",
+    );
+  }
+
+  const isOwner = requesterId === collection.owner.id;
+  if (isOwner) {
+    return createPrivatePageMetadata(
+      "My collection",
+      "Manage your Home Library collection.",
+    );
+  }
+
+  return createPublicPageMetadata({
+    title: `${collection.owner.name}'s collection`,
+    description: `Explore books shared in ${collection.owner.name}'s public Home Library collection.`,
+    path: `/users/${encodeURIComponent(collection.owner.username)}`,
+  });
+}
+
 export default async function UserCollectionPage({
   params,
 }: UserCollectionPageProps) {
   const { username } = await params;
-  const session = await auth();
-  const requesterId = session?.user?.id ? Number(session.user.id) : undefined;
-  const collection = getCollectionByUsername(db, requesterId, username);
+  const { collection, requesterId, session } =
+    await getCollectionForRequest(username);
   if (!collection) notFound();
 
   const isOwner = requesterId !== undefined && collection.owner.id === requesterId;

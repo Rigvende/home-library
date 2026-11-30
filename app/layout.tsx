@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { SITE_URL } from "@/lib/utils";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -13,6 +14,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Home Library",
     template: "%s · Home Library",

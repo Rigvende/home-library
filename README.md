@@ -18,6 +18,10 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Canonical site URL
+
+`SITE_URL` sets the canonical URL base used by page metadata and the sitemap. The `.env.example` value is for local development only. Set `SITE_URL` to the production site's canonical origin (for example, `https://library.example.com`) in the deployment environment before building or starting the production app.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

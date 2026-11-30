@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { updateCollectionVisibility } from "@/lib/collections";
+import { invalidatePublicVisibility } from "@/lib/public-cache-invalidation";
 import { requireUserId } from "@/lib/session";
 
 export type VisibilityFormState = {
@@ -21,6 +22,7 @@ export async function saveCollectionVisibility(
     return { error: "Your collection settings could not be saved.", message: "" };
   }
 
+  invalidatePublicVisibility(userId);
   revalidatePath("/library");
   revalidatePath("/discover");
   return {

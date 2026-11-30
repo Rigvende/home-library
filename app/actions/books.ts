@@ -13,6 +13,11 @@ import {
 } from "@/db/schema";
 import { createOwnedBook, deleteOwnedBook, updateOwnedBook } from "@/lib/books";
 import { parseBookForm } from "@/lib/book-validation";
+import {
+  invalidatePublicBook,
+  invalidatePublicCollection,
+  invalidatePublicCollectionIndex,
+} from "@/lib/public-cache-invalidation";
 import { requireUserId } from "@/lib/session";
 
 export type BookFormState = { error: string };
@@ -95,6 +100,8 @@ export async function createBook(
   if (!created) throw new Error("Book creation did not return the created record.");
   syncShelves(created.id, userId, parseShelfIds(formData));
   updateTag("library");
+  invalidatePublicCollection(userId);
+  invalidatePublicCollectionIndex();
   revalidatePath("/library");
   revalidatePath("/shelves");
   redirect(`/books/${created.id}`);
@@ -129,6 +136,7 @@ export async function updateBook(
 
   syncShelves(id, userId, parseShelfIds(formData));
   updateTag("library");
+  invalidatePublicBook(userId, id);
   revalidatePath("/library");
   revalidatePath(`/books/${id}`);
   revalidatePath("/shelves");
@@ -142,6 +150,8 @@ export async function deleteBook(id: number) {
   }
   deleteOwnedBook(db, userId, id);
   updateTag("library");
+  invalidatePublicBook(userId, id);
+  invalidatePublicCollectionIndex();
   revalidatePath("/library");
   revalidatePath("/shelves");
   redirect("/library");
@@ -160,6 +170,7 @@ export async function updateBookStatus(id: number, status: BookStatus) {
     .where(and(eq(books.id, id), eq(books.userId, userId)))
     .run();
   updateTag("library");
+  invalidatePublicBook(userId, id);
   revalidatePath("/library");
   revalidatePath(`/books/${id}`);
 }
@@ -193,6 +204,8 @@ export async function addCatalogBookToLibrary(catalogId: number) {
     .get();
 
   updateTag("library");
+  invalidatePublicCollection(userId);
+  invalidatePublicCollectionIndex();
   revalidatePath("/library");
   redirect(`/books/${created.id}`);
 }

@@ -4,13 +4,25 @@ import { AppNav } from "@/components/app-nav";
 import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getVisibleCollections } from "@/lib/collections";
+import { getCachedPublicCollections } from "@/lib/public-content-cache";
+import { createPublicPageMetadata } from "@/lib/seo-metadata";
 
 export const instant = false;
+
+export const metadata = createPublicPageMetadata({
+  title: "Discover reader collections",
+  description:
+    "Browse public home-library collections and the books readers are sharing.",
+  path: "/discover",
+});
 
 export default async function DiscoverPage() {
   const session = await auth();
   const requesterId = session?.user?.id ? Number(session.user.id) : undefined;
-  const collections = getVisibleCollections(db, requesterId);
+  const collections =
+    requesterId === undefined
+      ? await getCachedPublicCollections()
+      : getVisibleCollections(db, requesterId);
 
   return (
     <>

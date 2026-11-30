@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { MarketingNav } from "@/components/marketing-nav";
+import { createPrivatePageMetadata } from "@/lib/seo-metadata";
+
+export const metadata = createPrivatePageMetadata(
+  "Create an account",
+  "Create a private Home Library account to save your books.",
+);
 
 export default function RegisterPage() {
   return (

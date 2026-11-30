@@ -1,0 +1,5 @@
+[core.knowledge_sources.home-library-baseline]
+kind = "path"
+target = "baseline.md"
+scope = ["product", "requirements", "acceptance", "scope"]
+guidance = "Treat baseline.md as the shared, methodology-neutral source for Home Library product scope, requirements, expected outputs, success criteria, assumptions, and out-of-scope boundaries. Preserve those boundaries in BMAD artifacts. The baseline describes current behavior and comparison criteria; it does not authorize application implementation or deployment. Record conflicts as drift rather than silently changing the baseline or expanding product scope."

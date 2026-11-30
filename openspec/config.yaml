@@ -2,10 +2,11 @@ schema: spec-driven
 skillsScope: project
 
 context: |
-  This repository intentionally keeps Spec Kit and OpenSpec artifacts side by side for methodology comparison.
+  This repository intentionally keeps Spec Kit, OpenSpec, and BMAD artifacts side by side for methodology comparison.
   Use baseline.md as the shared, methodology-neutral comparison input and preserve its scope, constraints, and success criteria.
   Keep Spec Kit artifacts under specs/ and OpenSpec current-state capabilities under openspec/specs/.
   OpenSpec proposals and in-progress deltas belong under openspec/changes/.
+  BMAD Method v7 uses .agents/skills/ for GitHub Copilot skills, _bmad/ for project configuration, and _bmad-output/ for planning artifacts; keep baseline.md as read-only product truth for BMAD as well.
   These baseline documents do not authorize application changes; implement only behavior explicitly requested in a scoped change.
 
 operations:

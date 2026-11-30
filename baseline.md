@@ -172,6 +172,12 @@ locations. Do not move or merge these directories:
   [openspec/changes/](./openspec/changes/).
 - [openspec/config.yaml](./openspec/config.yaml) explains the shared-baseline
   relationship to OpenSpec workflows.
+- BMAD Method v7 skills for GitHub Copilot live under
+  [.agents/skills/](./.agents/skills/); project configuration and team
+  customizations use BMAD's native [_bmad/](./_bmad/) directory, and planning
+  artifacts use BMAD's default `_bmad-output/` directory. Keep `baseline.md` as the
+  shared, read-only product source and follow BMAD's standard locations rather than
+  renaming them to `bmad/`.
 
 Use this baseline as the common comparison input. The Spec Kit and OpenSpec
 artifacts are methodology-specific representations; if they disagree with this
@@ -191,3 +197,6 @@ verification. The participant protocol is described in the quickstart.
 - [Verification tasks](./specs/003-reading-library-baseline/tasks.md)
 - [OpenSpec current-state capabilities](./openspec/specs/)
 - [OpenSpec change proposals](./openspec/changes/)
+- [BMAD project defaults](./_bmad/config.toml)
+- [BMAD shared project configuration](./_bmad/custom/config.toml)
+- [BMAD shared baseline rules](./_bmad/custom/rules.toml)

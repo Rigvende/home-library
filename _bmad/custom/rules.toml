@@ -1,0 +1,19 @@
+[[rules]]
+id = "shared-baseline-for-agents"
+match = "bmad-agent-*"
+
+[rules.agent]
+persistent_facts = [
+  "file:{project-root}/baseline.md",
+  "Preserve baseline.md scope, requirements, expected outputs, success criteria, assumptions, and out-of-scope boundaries in BMAD artifacts. The baseline describes current behavior and comparison criteria; it does not authorize implementation or deployment. Record conflicts as drift instead of silently changing the baseline or expanding scope.",
+]
+
+[[rules]]
+id = "shared-baseline-for-workflows"
+match = "bmad-*"
+
+[rules.workflow]
+persistent_facts = [
+  "file:{project-root}/baseline.md",
+  "Preserve baseline.md scope, requirements, expected outputs, success criteria, assumptions, and out-of-scope boundaries in BMAD artifacts. The baseline describes current behavior and comparison criteria; it does not authorize implementation or deployment. Record conflicts as drift instead of silently changing the baseline or expanding scope.",
+]

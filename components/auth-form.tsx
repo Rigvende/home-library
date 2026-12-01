@@ -62,6 +62,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           className="rounded-md border border-border bg-card px-3 py-2"
         />
       </label>
+      {mode === "login" ? (
+        <label className="flex items-center gap-2 text-sm">
+          <input name="rememberMe" type="checkbox" className="accent-primary" />
+          Remember me
+        </label>
+      ) : null}
       <SubmitButton pendingLabel={mode === "login" ? "Signing in…" : "Creating…"}>
         {mode === "login" ? "Log in" : "Create account"}
       </SubmitButton>

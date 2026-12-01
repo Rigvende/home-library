@@ -3,9 +3,15 @@
 import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { db } from "@/db";
+import { isSuccessfulLoginRedirect } from "@/lib/auth-login";
+import {
+  isSessionTokenCookie,
+  sessionCookieSessionOnlyOptions,
+} from "@/lib/auth-session-cookie";
 import { users } from "@/db/schema";
 import {
   createUserWithUsername,
@@ -98,15 +104,19 @@ export async function loginUser(
 ): Promise<AuthState> {
   const username = normalizeUsername(getStringField(formData, "username"));
   const password = getStringField(formData, "password");
+  const rememberMe = formData.get("rememberMe") === "on";
 
   if (!username || !password) {
     return { error: "Username and password are required." };
   }
 
+  let redirectUrl: string;
   try {
-    await signIn("credentials", {
+    redirectUrl = await signIn("credentials", {
       username,
       password,
+      rememberMe: String(rememberMe),
+      redirect: false,
       redirectTo: "/library",
     });
   } catch (error) {
@@ -116,7 +126,30 @@ export async function loginUser(
     throw error;
   }
 
-  return { error: "" };
+  if (!isSuccessfulLoginRedirect(redirectUrl)) {
+    return { error: "Invalid username or password." };
+  }
+
+  if (!rememberMe) {
+    const cookieStore = await cookies();
+    const sessionCookies = cookieStore
+      .getAll()
+      .filter((cookie) => isSessionTokenCookie(cookie.name));
+
+    if (sessionCookies.length === 0) {
+      throw new Error("Auth.js did not issue a session cookie after sign-in.");
+    }
+
+    for (const cookie of sessionCookies) {
+      cookieStore.set(
+        cookie.name,
+        cookie.value,
+        sessionCookieSessionOnlyOptions(cookie.name),
+      );
+    }
+  }
+
+  redirect(redirectUrl);
 }
 
 export async function logoutUser() {

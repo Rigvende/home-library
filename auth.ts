@@ -12,10 +12,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         username: { type: "text" },
         password: { type: "password" },
+        rememberMe: { type: "text" },
       },
       async authorize(credentials) {
         const username = String(credentials.username ?? "");
         const password = String(credentials.password ?? "");
+        const rememberMe = credentials.rememberMe !== "false";
         if (!username.trim() || !password) return null;
 
         const user = findUserByUsername(db, username);
@@ -24,7 +26,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const valid = await compare(password, user.passwordHash);
         if (!valid) return null;
 
-        return { id: String(user.id), email: user.email, name: user.name };
+        return {
+          id: String(user.id),
+          email: user.email,
+          name: user.name,
+          rememberMe,
+        };
       },
     }),
   ],

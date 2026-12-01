@@ -66,3 +66,12 @@ Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:37:16+
 - Result: User marked the block done; no changes requested.
 - Evidence: [library](./demo-library.png), [book form](./demo-book-form.png), [saved book](./demo-book-saved.png).
 - Open: Review UI, navigation, and route cleanup.
+
+## 08 — UI, navigation, and route cleanup — accepted
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:45:29+03:00
+
+- Action: Presented shelf-control, navigation, and route cleanup.
+- Result: User marked the block done; no changes requested.
+- Evidence: User response done; related files are listed in the walkthrough narrative.
+- Open: Review periphery.

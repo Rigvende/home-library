@@ -8,7 +8,7 @@ import { BookForm } from "@/components/book-form";
 import { MarketingNav } from "@/components/marketing-nav";
 import { db } from "@/db";
 import { getVisibleBookById } from "@/lib/collections";
-import { getBookShelfIds, getUserBook, getUserShelves } from "@/lib/library";
+import { getUserBook } from "@/lib/library";
 import { getCachedPublicBook } from "@/lib/public-content-cache";
 import {
   createPrivatePageMetadata,
@@ -78,13 +78,9 @@ export default async function BookPage({ params }: BookPageProps) {
       : getVisibleBookById(db, userId, id);
   if (!visibleBook) notFound();
   const isOwner = userId !== undefined && visibleBook.owner.id === userId;
-  const [editableBook, shelves, selectedShelfIds] = isOwner
-    ? await Promise.all([
-        getUserBook(visibleBook.owner.id, id),
-        getUserShelves(visibleBook.owner.id),
-        getBookShelfIds(id),
-      ])
-    : [undefined, [], []];
+  const editableBook = isOwner
+    ? await getUserBook(visibleBook.owner.id, id)
+    : undefined;
   if (isOwner && !editableBook) notFound();
 
   return (
@@ -167,11 +163,7 @@ export default async function BookPage({ params }: BookPageProps) {
           <section className="mt-12 border-t border-border pt-8">
             <h2 className="text-xl font-semibold">Edit book</h2>
             <div className="mt-5">
-              <BookForm
-                book={editableBook}
-                shelves={shelves}
-                selectedShelfIds={selectedShelfIds}
-              />
+              <BookForm book={editableBook} />
             </div>
             <form action={deleteBook.bind(null, editableBook.id)} className="mt-5">
               <button

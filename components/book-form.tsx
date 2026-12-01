@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { Book, BookStatus, Shelf } from "@/db/schema";
+import type { Book, BookStatus } from "@/db/schema";
 import { createBook, updateBook, type BookFormState } from "@/app/actions/books";
 import { SubmitButton } from "./submit-button";
 
@@ -9,12 +9,8 @@ const initial: BookFormState = { error: "" };
 
 export function BookForm({
   book,
-  shelves,
-  selectedShelfIds = [],
 }: {
   book?: Book;
-  shelves: Shelf[];
-  selectedShelfIds?: number[];
 }) {
   const action = book
     ? updateBook.bind(null, book.id)
@@ -85,24 +81,6 @@ export function BookForm({
           />
         </label>
       </div>
-      <fieldset className="grid gap-2 text-sm">
-        <legend>Shelves</legend>
-        {shelves.length === 0 ? (
-          <p className="text-muted">Create a shelf first.</p>
-        ) : (
-          shelves.map((shelf) => (
-            <label key={shelf.id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="shelfIds"
-                value={shelf.id}
-                defaultChecked={selectedShelfIds.includes(shelf.id)}
-              />
-              {shelf.name}
-            </label>
-          ))
-        )}
-      </fieldset>
       <label className="grid gap-1 text-sm">
         Annotation <span className="text-muted">(optional)</span>
         <textarea

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · Home Library",
   },
   description:
-    "A Next.js training demo: keep a personal home library of books and shelves.",
+    "A Next.js training demo: keep a personal home library of books.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

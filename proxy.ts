@@ -8,7 +8,6 @@ export const proxy = auth;
 export const config = {
   matcher: [
     "/library/:path*",
-    "/shelves/:path*",
     "/books/:path*",
     "/discover/:path*",
     "/users/:path*",

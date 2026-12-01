@@ -1,11 +1,6 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { db } from "@/db";
-import {
-  bookShelves,
-  books,
-  shelves,
-  type BookStatus,
-} from "@/db/schema";
+import { books, type BookStatus } from "@/db/schema";
 
 export async function getUserBooks(
   userId: number,
@@ -62,51 +57,4 @@ export async function getLibraryStats(userId: number) {
     reading: rows.filter((r) => r.status === "reading").length,
     read: rows.filter((r) => r.status === "read").length,
   };
-}
-
-export async function getUserShelves(userId: number) {
-  return db
-    .select()
-    .from(shelves)
-    .where(eq(shelves.userId, userId))
-    .all();
-}
-
-export async function getShelf(userId: number, shelfId: number) {
-  return db
-    .select()
-    .from(shelves)
-    .where(and(eq(shelves.id, shelfId), eq(shelves.userId, userId)))
-    .get();
-}
-
-export async function getShelfBooks(userId: number, shelfId: number) {
-  return db
-    .select({ book: books })
-    .from(bookShelves)
-    .innerJoin(books, eq(bookShelves.bookId, books.id))
-    .where(and(eq(bookShelves.shelfId, shelfId), eq(books.userId, userId)))
-    .all()
-    .map((row) => row.book);
-}
-
-export async function getBookShelfIds(bookId: number) {
-  return db
-    .select({ shelfId: bookShelves.shelfId })
-    .from(bookShelves)
-    .where(eq(bookShelves.bookId, bookId))
-    .all()
-    .map((row) => row.shelfId);
-}
-
-export async function getShelfCounts(userId: number) {
-  const userShelves = await getUserShelves(userId);
-  return userShelves.map((shelf) => {
-    const count = db
-      .select()
-      .from(bookShelves)
-      .where(eq(bookShelves.shelfId, shelf.id))
-      .all().length;
-    return { ...shelf, count };
-  });
 }

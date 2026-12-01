@@ -99,7 +99,7 @@ function insertLegacyData(database: TestDatabase, emails: string[]) {
   `);
 }
 
-test("migration preserves existing records and backfills hidden collections", async () => {
+test("migration preserves existing records, backfills hidden collections, and removes shelves", async () => {
   await withTestDatabase((database) => {
     createLegacySchema(database);
     insertLegacyData(database, [" Reader@Example.com "]);
@@ -143,17 +143,12 @@ test("migration preserves existing records and backfills hidden collections", as
       published_year: null,
     });
 
-    const shelfCount = database
-      .prepare("SELECT COUNT(*) AS count FROM shelves WHERE id = 9")
-      .get() as { count: number };
-    assert.equal(shelfCount.count, 1);
-
-    const relationshipCount = database
+    const shelfTables = database
       .prepare(
-        "SELECT COUNT(*) AS count FROM book_shelves WHERE book_id = 70 AND shelf_id = 9",
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('shelves', 'book_shelves')",
       )
-      .get() as { count: number };
-    assert.equal(relationshipCount.count, 1);
+      .all() as { name: string }[];
+    assert.deepEqual(shelfTables, []);
 
     const catalogCount = database
       .prepare("SELECT COUNT(*) AS count FROM books WHERE is_catalog = 1")

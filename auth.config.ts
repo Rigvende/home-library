@@ -12,7 +12,6 @@ export const authConfig = {
       const loggedIn = !!auth?.user;
       const isProtected =
         pathname.startsWith("/library") ||
-        pathname.startsWith("/shelves") ||
         pathname.startsWith("/api/library");
 
       if (isProtected) {

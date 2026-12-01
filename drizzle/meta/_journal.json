@@ -15,6 +15,13 @@
       "when": 1795984949721,
       "tag": "0001_unknown_jazinda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796121604162,
+      "tag": "0002_open_landau",
+      "breakpoints": true
     }
   ]
 }

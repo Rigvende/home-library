@@ -25,7 +25,7 @@ test("robots advertises the sitemap and keeps private account routes out of craw
   assert.deepEqual(config.rules, {
     userAgent: "*",
     allow: "/",
-    disallow: ["/library", "/shelves"],
+    disallow: ["/library"],
   });
   const sitemapUrl = Array.isArray(config.sitemap)
     ? config.sitemap[0]

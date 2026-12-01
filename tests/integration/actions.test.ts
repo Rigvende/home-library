@@ -18,7 +18,7 @@ let testDatabase: InstanceType<typeof Database>;
 let workAsyncStorage: typeof import("../../node_modules/next/dist/server/app-render/work-async-storage.external.js").workAsyncStorage;
 let booksActions: typeof import("../../app/actions/books");
 let collectionActions: typeof import("../../app/actions/collections");
-let shelfActions: typeof import("../../app/actions/shelves");
+let authActions: typeof import("../../app/actions/auth");
 let applicationDatabase: typeof import("../../db");
 
 before(async () => {
@@ -34,8 +34,6 @@ before(async () => {
       ('other', 'other@example.test', 'other-hash', 'Other', 0);
     INSERT INTO books (user_id, title, author)
     VALUES (1, 'Existing book', 'Existing author');
-    INSERT INTO shelves (user_id, name) VALUES (1, 'Existing shelf');
-    INSERT INTO book_shelves (book_id, shelf_id) VALUES (1, 1);
   `);
 
   process.env.DATABASE_URL = databasePath;
@@ -45,11 +43,11 @@ before(async () => {
   ({ workAsyncStorage } = await import(
     "../../node_modules/next/dist/server/app-render/work-async-storage.external.js"
   ));
-  [booksActions, collectionActions, shelfActions, applicationDatabase] =
+  [booksActions, collectionActions, authActions, applicationDatabase] =
     await Promise.all([
       import("../../app/actions/books"),
       import("../../app/actions/collections"),
-      import("../../app/actions/shelves"),
+      import("../../app/actions/auth"),
       import("../../db"),
     ]);
 });
@@ -65,10 +63,6 @@ function snapshotDatabase() {
   return {
     users: testDatabase.prepare("SELECT * FROM users ORDER BY id").all(),
     books: testDatabase.prepare("SELECT * FROM books ORDER BY id").all(),
-    shelves: testDatabase.prepare("SELECT * FROM shelves ORDER BY id").all(),
-    bookShelves: testDatabase
-      .prepare("SELECT * FROM book_shelves ORDER BY book_id, shelf_id")
-      .all(),
   };
 }
 
@@ -116,8 +110,6 @@ test("anonymous mutation actions redirect to sign-in without changing library da
         { error: "", message: "" },
         new FormData(),
       ),
-    () => shelfActions.createShelf({ error: "" }, new FormData()),
-    () => shelfActions.deleteShelf(1),
   ];
 
   for (const action of actions) {
@@ -125,6 +117,29 @@ test("anonymous mutation actions redirect to sign-in without changing library da
   }
 
   assert.deepEqual(snapshotDatabase(), before);
+});
+
+test("registration reaches sign-in without requiring shelf tables", async () => {
+  const formData = new FormData();
+  formData.set("name", "New Reader");
+  formData.set("username", "new-reader");
+  formData.set("email", "new-reader@example.test");
+  formData.set("password", "password123");
+
+  await assert.rejects(
+    () =>
+      workAsyncStorage.run(emptyRequestContext, () =>
+        authActions.registerUser({ error: "" }, formData),
+      ),
+    /Cookies can only be modified in a Server Action or Route Handler/,
+  );
+
+  assert.deepEqual(
+    testDatabase
+      .prepare("SELECT username, email FROM users WHERE username = ?")
+      .get("new-reader"),
+    { username: "new-reader", email: "new-reader@example.test" },
+  );
 });
 
 test("book mutations remain limited to the owning account", () => {

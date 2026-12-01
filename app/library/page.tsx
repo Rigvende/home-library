@@ -14,7 +14,7 @@ import { requireUserId } from "@/lib/session";
 export const instant = false;
 export const metadata = createPrivatePageMetadata(
   "My library",
-  "Manage the books and shelves in your private library.",
+  "Manage the books in your private library.",
 );
 
 type LibraryPageProps = {

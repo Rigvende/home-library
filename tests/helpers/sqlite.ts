@@ -29,16 +29,6 @@ export function createLibrarySchema(database: TestDatabase) {
       notes TEXT,
       is_catalog INTEGER NOT NULL DEFAULT 0
     );
-    CREATE TABLE shelves (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name TEXT NOT NULL
-    );
-    CREATE TABLE book_shelves (
-      book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
-      shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
-      UNIQUE(book_id, shelf_id)
-    );
   `);
 }
 

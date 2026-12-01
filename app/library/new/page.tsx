@@ -1,7 +1,6 @@
 import { auth } from "@/auth";
 import { AppNav } from "@/components/app-nav";
 import { BookForm } from "@/components/book-form";
-import { getUserShelves } from "@/lib/library";
 import { createPrivatePageMetadata } from "@/lib/seo-metadata";
 import { requireUserId } from "@/lib/session";
 
@@ -12,11 +11,8 @@ export const metadata = createPrivatePageMetadata(
 );
 
 export default async function NewBookPage() {
-  const userId = await requireUserId();
-  const [shelves, session] = await Promise.all([
-    getUserShelves(userId),
-    auth(),
-  ]);
+  await requireUserId();
+  const session = await auth();
 
   return (
     <>
@@ -30,7 +26,7 @@ export default async function NewBookPage() {
           Title and author are required. Add any details you know.
         </p>
         <div className="mt-8">
-          <BookForm shelves={shelves} />
+          <BookForm />
         </div>
       </main>
     </>

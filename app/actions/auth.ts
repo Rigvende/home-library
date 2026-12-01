@@ -6,7 +6,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { db } from "@/db";
-import { shelves, users } from "@/db/schema";
+import { users } from "@/db/schema";
 import {
   createUserWithUsername,
   normalizeUsername,
@@ -74,12 +74,6 @@ export async function registerUser(
   }
   if (!inserted) {
     throw new Error("User registration did not return the created account.");
-  }
-
-  for (const shelfName of ["Fiction", "Nonfiction", "Kids"]) {
-    db.insert(shelves)
-      .values({ userId: inserted.id, name: shelfName })
-      .run();
   }
 
   try {

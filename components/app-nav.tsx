@@ -12,9 +12,6 @@ export function AppNav({ name }: { name: string }) {
           <Link href="/library" className="hover:text-accent">
             Library
           </Link>
-          <Link href="/shelves" className="hover:text-accent">
-            Shelves
-          </Link>
           <Link href="/discover" className="hover:text-accent">
             Discover
           </Link>

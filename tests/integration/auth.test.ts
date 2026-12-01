@@ -60,6 +60,6 @@ test("anonymous route policy allows public reads and protects account routes", a
   assert.equal(await check("/users/reader"), true);
   assert.equal(await check("/books/1"), true);
   assert.equal(await check("/library"), false);
-  assert.equal(await check("/shelves"), false);
+  assert.equal(await check("/shelves"), true);
   assert.equal(await check("/api/library/books"), false);
 });

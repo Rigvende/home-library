@@ -1,16 +1,10 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import {
-  bookShelves,
-  books,
-  bookStatuses,
-  shelves,
-  type BookStatus,
-} from "@/db/schema";
+import { books, bookStatuses, type BookStatus } from "@/db/schema";
 import { createOwnedBook, deleteOwnedBook, updateOwnedBook } from "@/lib/books";
 import { parseBookForm } from "@/lib/book-validation";
 import {
@@ -50,32 +44,6 @@ function isValidBookId(id: number) {
   return Number.isSafeInteger(id) && id > 0;
 }
 
-function parseShelfIds(formData: FormData) {
-  return [
-    ...new Set(
-      formData
-        .getAll("shelfIds")
-        .map((id) => Number(id))
-        .filter((id) => Number.isInteger(id) && id > 0),
-    ),
-  ];
-}
-
-function syncShelves(bookId: number, userId: number, shelfIds: number[]) {
-  db.delete(bookShelves).where(eq(bookShelves.bookId, bookId)).run();
-  const ownedShelves =
-    shelfIds.length > 0
-      ? db
-          .select({ id: shelves.id })
-          .from(shelves)
-          .where(and(eq(shelves.userId, userId), inArray(shelves.id, shelfIds)))
-          .all()
-      : [];
-  for (const { id: shelfId } of ownedShelves) {
-    db.insert(bookShelves).values({ bookId, shelfId }).run();
-  }
-}
-
 export async function createBook(
   _prev: BookFormState,
   formData: FormData,
@@ -98,12 +66,10 @@ export async function createBook(
   });
 
   if (!created) throw new Error("Book creation did not return the created record.");
-  syncShelves(created.id, userId, parseShelfIds(formData));
   updateTag("library");
   invalidatePublicCollection(userId);
   invalidatePublicCollectionIndex();
   revalidatePath("/library");
-  revalidatePath("/shelves");
   redirect(`/books/${created.id}`);
 }
 
@@ -134,12 +100,10 @@ export async function updateBook(
     return { error: "Book not found." };
   }
 
-  syncShelves(id, userId, parseShelfIds(formData));
   updateTag("library");
   invalidatePublicBook(userId, id);
   revalidatePath("/library");
   revalidatePath(`/books/${id}`);
-  revalidatePath("/shelves");
   redirect(`/books/${id}`);
 }
 
@@ -153,7 +117,6 @@ export async function deleteBook(id: number) {
   invalidatePublicBook(userId, id);
   invalidatePublicCollectionIndex();
   revalidatePath("/library");
-  revalidatePath("/shelves");
   redirect("/library");
 }
 

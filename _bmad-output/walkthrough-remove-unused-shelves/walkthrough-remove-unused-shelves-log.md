@@ -20,3 +20,12 @@ Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:06:26+
 - Result: User marked the block done; no changes requested.
 - Evidence: User response done.
 - Open: Review broad-strokes block and later slices.
+
+## 03 — Broad strokes — accepted
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:07:26+03:00
+
+- Action: Presented the five entry points from data model through user-facing book form.
+- Result: User marked the block done; no changes requested.
+- Evidence: User response done.
+- Open: Review persistence and preservation.

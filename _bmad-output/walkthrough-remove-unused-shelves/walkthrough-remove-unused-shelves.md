@@ -14,7 +14,7 @@ Current block: 1 — Intent. Blocks are marked done only after the user says the
 
 Source: [approved plan](../../_bmad-output/plan-remove-unused-shelves.md).
 
-### [ ] Block 2 — Broad strokes (in progress)
+### [x] Block 2 — Broad strokes (done)
 
 Open these entry points in order to follow the implementation:
 
@@ -24,7 +24,7 @@ Open these entry points in order to follow the implementation:
 4. [app/actions/books.ts](../../app/actions/books.ts) — book writes no longer parse or save shelf membership.
 5. [components/book-form.tsx](../../components/book-form.tsx) — book forms no longer expose shelf selection.
 
-### [ ] Block 3 — Persistence and preservation (not visited)
+### [ ] Block 3 — Persistence and preservation (in progress)
 
 The forward migration removes `book_shelves` before `shelves`, respecting their foreign-key dependency. The focused migration test builds a temporary pre-migration database and checks that account and book records survive, shelf tables disappear, and foreign keys remain valid: [migration test](../../tests/integration/migrations.test.ts).
 
@@ -44,5 +44,6 @@ Shelf controls and shelf-specific links/route behavior are removed; the normal l
 
 ## Review status
 
-The walkthrough is in progress. Block 1 has been accepted.
+The walkthrough is in progress. Blocks 1 and 2 have been accepted.
+
 

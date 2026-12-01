@@ -48,3 +48,21 @@ Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:18:31+
 - Result: User marked the block done; 2 migration tests passed.
 - Evidence: [migration test](../../tests/integration/migrations.test.ts); no issues raised.
 - Open: Review registration and book data flow.
+
+## 06 — Registration and book data flow — demonstrated
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:36:23+03:00
+
+- Action: Registered a synthetic demo user and added one book in an isolated temporary database; captured the populated library and book edit form.
+- Result: Sign-in opened the library; the book saved and counted correctly. The edit form has no shelf controls. Production/local user data was not used for the demo.
+- Evidence: [library screenshot](./demo-library.png), [book form screenshot](./demo-book-form.png), [saved book page](./demo-book-saved.png).
+- Open: User acceptance of the registration and book-flow block.
+
+## 07 — Registration and book data flow — accepted
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:37:16+03:00
+
+- Action: Demonstrated account registration, sign-in, and book creation against a temporary isolated database; saved screenshots.
+- Result: User marked the block done; no changes requested.
+- Evidence: [library](./demo-library.png), [book form](./demo-book-form.png), [saved book](./demo-book-saved.png).
+- Open: Review UI, navigation, and route cleanup.

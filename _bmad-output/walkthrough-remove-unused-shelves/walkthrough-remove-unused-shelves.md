@@ -28,11 +28,11 @@ Open these entry points in order to follow the implementation:
 
 The forward migration removes `book_shelves` before `shelves`, respecting their foreign-key dependency. The focused migration test builds a temporary pre-migration database and checks that account and book records survive, shelf tables disappear, and foreign keys remain valid: [migration test](../../tests/integration/migrations.test.ts).
 
-### [ ] Block 4 — Registration and book data flow (in progress)
+### [x] Block 4 — Registration and book data flow (done)
 
 Registration no longer creates default shelves, while book create/edit actions persist supported book fields without membership writes. The action tests exercise registration and book actions against a shelf-free schema: [auth actions](../../app/actions/auth.ts), [book actions](../../app/actions/books.ts), [action tests](../../tests/integration/actions.test.ts), and [auth tests](../../tests/integration/auth.test.ts).
 
-### [ ] Block 5 — UI, navigation, and route cleanup (not visited)
+### [ ] Block 5 — UI, navigation, and route cleanup (in progress)
 
 Shelf controls and shelf-specific links/route behavior are removed; the normal library and book flows remain. Start with [book form](../../components/book-form.tsx) and [app navigation](../../components/app-nav.tsx), then see [book edit page](../../app/books/[id]/page.tsx), [new book page](../../app/library/new/page.tsx), [library page](../../app/library/page.tsx), [layout](../../app/layout.tsx), [auth config](../../auth.config.ts), [proxy](../../proxy.ts), and [robots rules](../../app/robots.ts).
 
@@ -44,7 +44,8 @@ Shelf controls and shelf-specific links/route behavior are removed; the normal l
 
 ## Review status
 
-The walkthrough is in progress. Blocks 1 through 3 have been accepted.
+The walkthrough is in progress. Blocks 1 through 4 have been accepted.
+
 
 
 

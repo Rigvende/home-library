@@ -36,7 +36,7 @@ Registration no longer creates default shelves, while book create/edit actions p
 
 Shelf controls and shelf-specific links/route behavior are removed; the normal library and book flows remain. Start with [book form](../../components/book-form.tsx) and [app navigation](../../components/app-nav.tsx), then see [book edit page](../../app/books/[id]/page.tsx), [new book page](../../app/library/new/page.tsx), [library page](../../app/library/page.tsx), [layout](../../app/layout.tsx), [auth config](../../auth.config.ts), [proxy](../../proxy.ts), and [robots rules](../../app/robots.ts).
 
-### [ ] Block 6 — Periphery (in progress)
+### [x] Block 6 — Periphery (done)
 
 - [Drizzle snapshot](../../drizzle/meta/0002_snapshot.json) and [migration journal](../../drizzle/meta/_journal.json) register the forward migration.
 - [SQLite test fixture](../../tests/helpers/sqlite.ts) and [sitemap test](../../tests/unit/public-sitemap.test.ts) reflect the shelf-free model and routing.
@@ -44,7 +44,8 @@ Shelf controls and shelf-specific links/route behavior are removed; the normal l
 
 ## Review status
 
-The walkthrough is in progress. Blocks 1 through 5 have been accepted.
+All six blocks have been accepted. The review remains in progress until the user marks it complete.
+
 
 
 

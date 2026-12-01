@@ -75,3 +75,12 @@ Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:45:29+
 - Result: User marked the block done; no changes requested.
 - Evidence: User response done; related files are listed in the walkthrough narrative.
 - Open: Review periphery.
+
+## 09 — Periphery — accepted
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:51:42+03:00
+
+- Action: Presented the migration metadata, fixture/sitemap tests, and unchanged baseline.
+- Result: User marked the final block done; no changes requested.
+- Evidence: User response done; baseline already excludes shelves.
+- Open: User confirmation to mark the walkthrough complete.

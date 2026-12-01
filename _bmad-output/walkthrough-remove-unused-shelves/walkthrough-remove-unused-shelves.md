@@ -24,11 +24,11 @@ Open these entry points in order to follow the implementation:
 4. [app/actions/books.ts](../../app/actions/books.ts) — book writes no longer parse or save shelf membership.
 5. [components/book-form.tsx](../../components/book-form.tsx) — book forms no longer expose shelf selection.
 
-### [ ] Block 3 — Persistence and preservation (in progress)
+### [x] Block 3 — Persistence and preservation (done)
 
 The forward migration removes `book_shelves` before `shelves`, respecting their foreign-key dependency. The focused migration test builds a temporary pre-migration database and checks that account and book records survive, shelf tables disappear, and foreign keys remain valid: [migration test](../../tests/integration/migrations.test.ts).
 
-### [ ] Block 4 — Registration and book data flow (not visited)
+### [ ] Block 4 — Registration and book data flow (in progress)
 
 Registration no longer creates default shelves, while book create/edit actions persist supported book fields without membership writes. The action tests exercise registration and book actions against a shelf-free schema: [auth actions](../../app/actions/auth.ts), [book actions](../../app/actions/books.ts), [action tests](../../tests/integration/actions.test.ts), and [auth tests](../../tests/integration/auth.test.ts).
 
@@ -44,6 +44,7 @@ Shelf controls and shelf-specific links/route behavior are removed; the normal l
 
 ## Review status
 
-The walkthrough is in progress. Blocks 1 and 2 have been accepted.
+The walkthrough is in progress. Blocks 1 through 3 have been accepted.
+
 
 

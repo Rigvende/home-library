@@ -29,3 +29,22 @@ Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:07:26+
 - Result: User marked the block done; no changes requested.
 - Evidence: User response done.
 - Open: Review persistence and preservation.
+
+## 04 — Persistence and preservation — tested
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:08:04+03:00
+
+- Action: Ran 
+ode --import tsx --test tests/integration/migrations.test.ts.
+- Result: 2 tests passed, including preservation of user/book records and removal of both shelf tables in an isolated database.
+- Evidence: [migration test](../../tests/integration/migrations.test.ts); command output reported 2 pass, 0 fail.
+- Open: User acceptance of the persistence block.
+
+## 05 — Persistence and preservation — accepted
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:18:31+03:00
+
+- Action: Presented the migration/preservation slice and ran its focused test at the user's request.
+- Result: User marked the block done; 2 migration tests passed.
+- Evidence: [migration test](../../tests/integration/migrations.test.ts); no issues raised.
+- Open: Review registration and book data flow.

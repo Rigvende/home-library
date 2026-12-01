@@ -44,7 +44,8 @@ Shelf controls and shelf-specific links/route behavior are removed; the normal l
 
 ## Review status
 
-All six blocks have been accepted. The review remains in progress until the user marks it complete.
+All six blocks were accepted. The user marked the review complete.
+
 
 
 

@@ -84,3 +84,11 @@ Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:51:42+
 - Result: User marked the final block done; no changes requested.
 - Evidence: User response done; baseline already excludes shelves.
 - Open: User confirmation to mark the walkthrough complete.
+
+## 10 — Wrap-up — completed
+
+Session: 52eab1db-0a9a-4b71-bb78-53c4ca0f14c3 · Timestamp: 2026-12-01T15:58:34+03:00
+
+- Action: Asked whether to mark the walkthrough complete after all six blocks were accepted.
+- Result: User confirmed completion.
+- Evidence: User response done; migration already applied and verified on configured local SQLite database.
